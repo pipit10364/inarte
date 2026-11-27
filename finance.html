@@ -625,6 +625,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
+<script src="streak.js"></script>
 </head>
 <body data-page="finance">
 
@@ -1438,6 +1439,7 @@ function markDayActive(date,source,extraData){
   const existing=logs[date]||{};
   logs[date]=Object.assign({},existing,{logged:true,lastSource:source,updatedAt:Date.now()},extraData||{});
   localStorage.setItem('inarte_logs',JSON.stringify(logs));
+  if(window.InarteStreak) InarteStreak.refresh();
 }
 
 function fmt(n){
@@ -2295,15 +2297,8 @@ window.addEventListener('DOMContentLoaded', function(){
 </script>
 
 <script>
-window.addEventListener('DOMContentLoaded', function(){
-  // Calc streak for sidebar widget
-  function _calcStrk(){let s=0,d=new Date();while(s<400){const k=d.toISOString().split('T')[0];if(_isDayActive(k)){s++;d.setDate(d.getDate()-1);}else break;}return s;}
-  const streak=_calcStrk();
-  const BADGES=[{d:0,b:'🌱'},{d:3,b:'🌿'},{d:7,b:'🌳'},{d:14,b:'✨'},{d:21,b:'🔥'},{d:30,b:'⚡'},{d:50,b:'💎'},{d:100,b:'🏆'},{d:200,b:'👑'}];
-  let badge='🌱';for(const m of BADGES){if(streak>=m.d)badge=m.b;}
-  const bi=document.getElementById('ds-streak-badge');const ni=document.getElementById('ds-streak-num');
-  if(bi)bi.textContent=badge;if(ni)ni.textContent=streak;
-});
+// Widget streak sidebar diurus streak.js (refresh otomatis)
+if(window.InarteStreak) InarteStreak.refresh();
 </script>
 
 
