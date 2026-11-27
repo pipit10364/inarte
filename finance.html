@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <title>INARTE — Keuangan</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
 <style>
@@ -255,8 +255,6 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .bnav-btn.active .bnav-svg{stroke:var(--moss)}
 .bnav-btn.active .bnav-lbl{color:var(--moss);font-weight:600}
 
-.nara-float{position:fixed;bottom:82px;right:16px;z-index:99}
-.nara-fab{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--nara),var(--nara-d));color:#fff;border:none;cursor:pointer;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(196,114,78,.35);transition:all .2s cubic-bezier(.34,1.56,.64,1)}
 .nara-fab:hover{transform:scale(1.1)}
 
 .toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--surface);border:1px solid var(--border-l);border-radius:20px;padding:9px 18px;font-size:12px;color:var(--text2);box-shadow:var(--sh-md);white-space:normal;word-break:keep-all;z-index:1000;opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1);pointer-events:none;max-width:80vw;text-align:center;line-height:1.4}
@@ -279,7 +277,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 
 /* ══ SHARED: NARA CHAT ══ */
 .nara-float{position:fixed;bottom:82px;right:16px;z-index:99}
-.nara-fab{position:relative;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--nara),var(--nara-d));color:#fff;border:none;cursor:pointer;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(196,114,78,.35);transition:all .2s cubic-bezier(.34,1.56,.64,1)}
+.nara-fab{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--nara),var(--nara-d));color:#fff;border:none;cursor:pointer;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(196,114,78,.35);transition:all .2s cubic-bezier(.34,1.56,.64,1);position:relative}
 .nara-fab:hover{transform:scale(1.1)}
 .nara-badge{position:absolute;top:-2px;right:-2px;width:13px;height:13px;border-radius:50%;background:var(--clay);border:2px solid var(--bg);animation:pulseDot 2s infinite;display:none}
 .nara-badge.on{display:block}
@@ -1359,7 +1357,7 @@ function submitWalletTx(){
     type:_walletTxType,
     amt,
     note: note||(_walletTxType==='setor'?'Setor':'Tarik'),
-    at: new Date().toISOString().slice(0,10) // YYYY-MM-DD — timezone safe
+    at: inarteDateKey(new Date()).slice(0,10) // YYYY-MM-DD — timezone safe
   });
   saveWallets(wallets);
   renderWalletList();
@@ -1407,7 +1405,7 @@ function saveData(y,m,d){
       setTimeout(()=>ob.classList.remove("show"),3000);
     }
     if(typeof InarteSync!=="undefined"&&InarteSync.ready){
-      const today=new Date().toISOString().split("T")[0];
+      const today=inarteDateKey(new Date());
       try{InarteSync.pushDaily&&InarteSync.pushDaily(today);}catch(e){}
       try{InarteSync.pushWellness&&InarteSync.pushWellness(today);}catch(e){}
     }
@@ -1472,7 +1470,7 @@ window.addEventListener('DOMContentLoaded', async ()=>{
     }catch(e){ console.warn('Sync init failed:', e); }
   }
   buildTopbar();buildMonthNav();buildCatChips();updateCurrencyUI();
-  document.getElementById('date-inp').value=new Date().toISOString().split('T')[0];
+  document.getElementById('date-inp').value=inarteDateKey(new Date());
   // Default type = income selected
   selectType('income');
   renderAll();
@@ -2023,7 +2021,7 @@ function showToast(msg,d=2600){const t=document.getElementById('toast');t.textCo
 // ══ SHARED: NARA + PROFILE ══
 let _chatInited=false,_chatHistory=[];
 let _P=JSON.parse(localStorage.getItem('inarte_profile')||'{}');
-const _TODAY=new Date().toISOString().split('T')[0];
+const _TODAY=inarteDateKey(new Date());
 function toggleNaraChat(){
   const chat=document.getElementById('nara-chat');
   const badge=document.getElementById('nara-badge');
@@ -2032,7 +2030,7 @@ function toggleNaraChat(){
     if(badge)badge.classList.remove('on');
     document.getElementById('nc-inp').focus();
     if(!_chatInited){
-      const _todayKey=new Date().toISOString().split('T')[0];
+      const _todayKey=inarteDateKey(new Date());
       const _welcomeShown=localStorage.getItem('inarte_welcome_shown')===_todayKey;
       if(_welcomeShown){
         _addNaraMsg('Nara di sini'+(_P.name?' buat '+_P.name:'')+' (◕‿◕✿) Mau ngobrolin keuangan atau yang lain?');
@@ -2229,7 +2227,8 @@ async function sendFeedback(){
 }
 
 async function logoutUser(){
-  if(!confirm('Yakin mau keluar dari akun?'))return;
+  const _isGuest=!Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k));
+  if(!confirm(_isGuest?'Kamu belum login, jadi datamu cuma ada di HP ini dan akan TERHAPUS kalau keluar. Tetap keluar?':'Yakin mau keluar dari akun?'))return;
   sessionStorage.setItem('inarte_logout','1');
   localStorage.clear();
   try{
@@ -2326,7 +2325,7 @@ function naraSmartFallback(query, context){
   const P=JSON.parse(localStorage.getItem('inarte_profile')||'{}');
   const n=P.name?' '+P.name:'';
   const goals=P.goals||[];
-  const today=new Date().toISOString().split('T')[0];
+  const today=inarteDateKey(new Date());
   const D=JSON.parse(localStorage.getItem('inarte_day_'+today)||'{}');
   const W=JSON.parse(localStorage.getItem('inarte_wellness_'+today)||'{}');
   const q=(query||'').toLowerCase();
@@ -2559,7 +2558,7 @@ function naraCtxBuildInjection() {
 }
 
 function naraCtxSaveChat(userMsg) {
-  naraCtxSet({ lastChatSummary: userMsg.slice(0, 120), lastChatDate: new Date().toISOString().split('T')[0] });
+  naraCtxSet({ lastChatSummary: userMsg.slice(0, 120), lastChatDate: inarteDateKey(new Date()) });
 }
 
 // Hitung total income & expense bulan ini dari localStorage
@@ -2628,7 +2627,7 @@ window.addEventListener('DOMContentLoaded', function() {
 // ══════════════════════════════════════════════
 
 (async function initNaraWelcome() {
-  const TODAY = new Date().toISOString().split('T')[0];
+  const TODAY = inarteDateKey(new Date());
   const WELCOME_KEY = 'inarte_welcome_shown';
   if (localStorage.getItem(WELCOME_KEY) === TODAY) return;
 
