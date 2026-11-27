@@ -780,6 +780,7 @@ body.sidebar-collapsed .ds-nav-btn:hover::after{opacity:1}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
+<script src="streak.js"></script>
 </head>
 <body data-page="today">
 
@@ -2020,6 +2021,7 @@ function markDayActive(date, source, extraData){
   const existing=logs[date]||{};
   logs[date]=Object.assign({},existing,{logged:true,lastSource:source,updatedAt:Date.now()},extraData||{});
   sv('inarte_logs',logs);
+  if(window.InarteStreak) InarteStreak.refresh();
 }
 
 function saveDay(){
@@ -2667,15 +2669,8 @@ function _renderTipObj(tip, animate) {
 </script>
 
 <script>
-window.addEventListener('DOMContentLoaded', function(){
-  // Calc streak for sidebar widget
-  function _calcStrk(){let s=0,d=new Date();while(s<400){const k=d.toISOString().split('T')[0];if(_isDayActive(k)){s++;d.setDate(d.getDate()-1);}else break;}return s;}
-  const streak=_calcStrk();
-  const BADGES=[{d:0,b:'🌱'},{d:3,b:'🌿'},{d:7,b:'🌳'},{d:14,b:'✨'},{d:21,b:'🔥'},{d:30,b:'⚡'},{d:50,b:'💎'},{d:100,b:'🏆'},{d:200,b:'👑'}];
-  let badge='🌱';for(const m of BADGES){if(streak>=m.d)badge=m.b;}
-  const bi=document.getElementById('ds-streak-badge');const ni=document.getElementById('ds-streak-num');
-  if(bi)bi.textContent=badge;if(ni)ni.textContent=streak;
-});
+// Widget streak sidebar diurus streak.js (refresh otomatis)
+if(window.InarteStreak) InarteStreak.refresh();
 </script>
 
 
@@ -2716,22 +2711,9 @@ window.addEventListener('DOMContentLoaded', function(){
 const SP_FREEZE_PER_MONTH = 2;
 
 // Badge tiers — ranges, not exact days
-const SP_TIERS = [
-  {from:0,    badge:'💤', label:'Istirahat',  color:'clay',   broken:true},
-  {from:1,    badge:'🌱', label:'Tunas',      color:'moss'},
-  {from:3,    badge:'🌿', label:'Tumbuh',     color:'moss'},
-  {from:7,    badge:'🌳', label:'Berakar',    color:'moss'},
-  {from:14,   badge:'✨', label:'Bersinar',   color:'amber'},
-  {from:21,   badge:'🔥', label:'Membara',    color:'clay'},
-  {from:30,   badge:'⚡', label:'Bertenaga',  color:'amber'},
-  {from:50,   badge:'💎', label:'Permata',    color:'sky'},
-  {from:100,  badge:'🏆', label:'Juara',      color:'amber'},
-  {from:200,  badge:'🌟', label:'Bintang',    color:'amber'},
-  {from:365,  badge:'👑', label:'Mahkota',    color:'gold'},
-  {from:500,  badge:'🔱', label:'Legendaris', color:'gold'},
-  {from:750,  badge:'🌌', label:'Kosmik',     color:'gold'},
-  {from:1000, badge:'✴️', label:'Abadi',      color:'gold'},
-];
+// Tier diambil dari streak.js (satu sumber) + status 'istirahat' untuk 0 hari
+const SP_TIERS = [{from:0, badge:'💤', label:'Istirahat', color:'clay', broken:true}]
+  .concat(InarteStreak.tiers.map(t => ({from:t.days, badge:t.badge, label:t.title, color:t.color})));
 
 // Big celebration milestones
 const SP_MILESTONES = new Set([1,3,7,14,21,30,50,75,100,150,200,300,365,500,750,1000]);
@@ -2787,20 +2769,7 @@ function _isDayActive(dateStr){
   return false;
 }
 
-function calcStreakNow() {
-  let streak = 0, freezeUsed = 0, pending = 0;
-  const today = new Date().toISOString().split('T')[0];
-  const d = new Date();
-  // pending = hari kosong yang baru "dijembatani" kalau setelahnya masih ada hari aktif.
-  // Hari kosong di ujung (sebelum streak mulai) tidak memakai hari istirahat.
-  while (streak < 2000) {
-    const dateStr = d.toISOString().split('T')[0];
-    if (_isDayActive(dateStr)) { streak++; freezeUsed += pending; pending = 0; }
-    else if (dateStr !== today) { if (++pending > SP_FREEZE_PER_MONTH) break; }
-    d.setDate(d.getDate() - 1);
-  }
-  return { streak, freezeUsed };
-}
+function calcStreakNow() { return InarteStreak.calc(); } // logika ada di streak.js
 
 // ── Check if streak was JUST broken (yesterday missed + no freeze left) ──
 function _spCheckBroken() {
@@ -3000,7 +2969,7 @@ function _renderStreakPopup(streak, freezeUsed) {
   // Hadiah berikutnya dirahasiakan — cuma kasih tahu berapa hari lagi
   const nextM = _spNextMilestone(streak);
   document.getElementById('sp-next').textContent = nextM
-    ? `Kejutan berikutnya ❔ ${nextM - streak} hari lagi`
+    ? `Kejutan berikutnya 🎁 ${nextM - streak} hari lagi`
     : '🎉 Kamu sudah melampaui semua yang pernah kami bayangkan!';
 
   btn.textContent = 'Lanjut →'; btn.className = 'sp-btn';
