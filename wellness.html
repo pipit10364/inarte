@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <title>INARTE — Wellness</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
 <style>
@@ -185,7 +185,6 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .nara-response{background:var(--surface);border:1px solid var(--border-l);border-radius:var(--r);box-shadow:var(--sh);padding:1rem 1.125rem;display:none}
 .nara-response.on{display:block;animation:fadeUp .4s ease}
 .nara-resp-head{display:flex;align-items:center;gap:8px;margin-bottom:.5rem}
-.nara-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--moss),var(--moss-d));color:#fff;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .nara-resp-name{font-size:12px;font-weight:600;color:var(--moss)}
 .nara-resp-body{font-size:13px;color:var(--text2);line-height:1.85}
 .nara-resp-body p{margin-bottom:5px}
@@ -197,7 +196,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 
 /* ══ NARA SURFACE — unified Nara voice ══ */
 .nara-surface{background:var(--nara-p);border-left:3px solid var(--nara);border-radius:0 var(--rsm) var(--rsm) 0;padding:.75rem 1rem .75rem .875rem;display:flex;align-items:flex-start;gap:9px;}
-.nara-av{width:24px;height:24px;border-radius:50%;background:var(--nara);color:#fff;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;box-shadow:0 2px 6px rgba(196,114,78,.25);}
+.nara-av{width:24px;height:24px;border-radius:50%;background:var(--nara);color:#fff;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;box-shadow:0 2px 6px rgba(196,114,78,.25)}
 .nara-voice{flex:1}
 .nara-voice-lbl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--nara-d);margin-bottom:3px;}
 .nara-voice-txt{font-size:13px;color:var(--text2);line-height:1.75;}
@@ -311,8 +310,6 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .bnav-btn.active .bnav-lbl{color:var(--moss);font-weight:600}
 
 /* ══ NARA FLOAT ══ */
-.nara-float{position:fixed;bottom:82px;right:16px;z-index:99}
-.nara-fab{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--nara),var(--nara-d));color:#fff;border:none;cursor:pointer;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(196,114,78,.35);transition:all .2s cubic-bezier(.34,1.56,.64,1)}
 .nara-fab:hover{transform:scale(1.1)}
 
 /* ══ TOAST ══ */
@@ -325,7 +322,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 
 /* ══ SHARED: NARA CHAT ══ */
 .nara-float{position:fixed;bottom:82px;right:16px;z-index:99}
-.nara-fab{position:relative;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--nara),var(--nara-d));color:#fff;border:none;cursor:pointer;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(196,114,78,.35);transition:all .2s cubic-bezier(.34,1.56,.64,1)}
+.nara-fab{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--nara),var(--nara-d));color:#fff;border:none;cursor:pointer;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(196,114,78,.35);transition:all .2s cubic-bezier(.34,1.56,.64,1);position:relative}
 .nara-fab:hover{transform:scale(1.1)}
 .nara-badge{position:absolute;top:-2px;right:-2px;width:13px;height:13px;border-radius:50%;background:var(--clay);border:2px solid var(--bg);animation:pulseDot 2s infinite;display:none}
 .nara-badge.on{display:block}
@@ -1060,7 +1057,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 
 <script>
 // ══ STATE ══
-const TODAY = new Date().toISOString().split('T')[0];
+const TODAY = inarteDateKey(new Date());
 let P = JSON.parse(localStorage.getItem('inarte_profile')||'{"name":"","age":null}');
 let W = JSON.parse(localStorage.getItem('inarte_wellness_'+TODAY)||'{}');
 let selectedEmotions = W.emotions || [];
@@ -1499,7 +1496,7 @@ function applyPeriodRange(){
   const newDates=new Set(log.dates||[]);
   const cur=new Date(s);
   while(cur<=e){
-    newDates.add(cur.toISOString().split('T')[0]);
+    newDates.add(inarteDateKey(cur));
     cur.setDate(cur.getDate()+1);
   }
   log.dates=[...newDates].sort();
@@ -1903,7 +1900,7 @@ function restoreWellness(){
       setTimeout(()=>ob.classList.remove("show"),3000);
     }
     if(typeof InarteSync!=="undefined"&&InarteSync.ready){
-      const today=new Date().toISOString().split("T")[0];
+      const today=inarteDateKey(new Date());
       try{InarteSync.pushDaily&&InarteSync.pushDaily(today);}catch(e){}
       try{InarteSync.pushWellness&&InarteSync.pushWellness(today);}catch(e){}
     }
@@ -2017,7 +2014,7 @@ function showToast(msg,d=2800){const t=document.getElementById('toast');t.textCo
 // ══ SHARED: NARA + PROFILE ══
 let _chatInited=false,_chatHistory=[];
 let _P=JSON.parse(localStorage.getItem('inarte_profile')||'{}');
-const _TODAY=new Date().toISOString().split('T')[0];
+const _TODAY=inarteDateKey(new Date());
 function toggleNaraChat(){
   const chat=document.getElementById('nara-chat');
   const badge=document.getElementById('nara-badge');
@@ -2026,7 +2023,7 @@ function toggleNaraChat(){
     if(badge)badge.classList.remove('on');
     document.getElementById('nc-inp').focus();
     if(!_chatInited){
-      const _todayKey=new Date().toISOString().split('T')[0];
+      const _todayKey=inarteDateKey(new Date());
       const _welcomeShown=localStorage.getItem('inarte_welcome_shown')===_todayKey;
       if(_welcomeShown){
         _addNaraMsg('Nara di sini '+(_P.name?'buat '+_P.name:'buat kamu')+' (◕ᴗ◕✿) Ada yang mau diceritain?');
@@ -2223,7 +2220,8 @@ async function sendFeedback(){
 }
 
 async function logoutUser(){
-  if(!confirm('Yakin mau keluar dari akun?'))return;
+  const _isGuest=!Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k));
+  if(!confirm(_isGuest?'Kamu belum login, jadi datamu cuma ada di HP ini dan akan TERHAPUS kalau keluar. Tetap keluar?':'Yakin mau keluar dari akun?'))return;
   sessionStorage.setItem('inarte_logout','1');
   localStorage.clear();
   try{
@@ -2320,7 +2318,7 @@ function naraSmartFallback(query, context){
   const P=JSON.parse(localStorage.getItem('inarte_profile')||'{}');
   const n=P.name?' '+P.name:'';
   const goals=P.goals||[];
-  const today=new Date().toISOString().split('T')[0];
+  const today=inarteDateKey(new Date());
   const D=JSON.parse(localStorage.getItem('inarte_day_'+today)||'{}');
   const W=JSON.parse(localStorage.getItem('inarte_wellness_'+today)||'{}');
   const q=(query||'').toLowerCase();
@@ -2554,12 +2552,12 @@ function naraCtxBuildInjection() {
 }
 
 function naraCtxSaveChat(userMsg) {
-  naraCtxSet({ lastChatSummary: userMsg.slice(0, 120), lastChatDate: new Date().toISOString().split('T')[0] });
+  naraCtxSet({ lastChatSummary: userMsg.slice(0, 120), lastChatDate: inarteDateKey(new Date()) });
 }
 
 // Refresh wellness summary ke context setiap ada perubahan
 function naraCtxRefreshWellness() {
-  const today = new Date().toISOString().split('T')[0];
+  const today = inarteDateKey(new Date());
   const W = JSON.parse(localStorage.getItem('inarte_wellness_' + today) || '{}');
   const summary = {
     date: today,
@@ -2636,7 +2634,7 @@ window.addEventListener('DOMContentLoaded', function() {
 // ══════════════════════════════════════════════
 
 (async function initNaraWelcome() {
-  const TODAY = new Date().toISOString().split('T')[0];
+  const TODAY = inarteDateKey(new Date());
   const WELCOME_KEY = 'inarte_welcome_shown';
   if (localStorage.getItem(WELCOME_KEY) === TODAY) return;
 
@@ -2747,9 +2745,9 @@ function dismissWelcome() {
 <script>
 // ══ MIDNIGHT RESET — deteksi pergantian hari ══
 (function() {
-  const _bootDate = new Date().toISOString().split('T')[0];
+  const _bootDate = inarteDateKey(new Date());
   function _checkDayChange() {
-    const _nowDate = new Date().toISOString().split('T')[0];
+    const _nowDate = inarteDateKey(new Date());
     if (_nowDate !== _bootDate) window.location.reload();
   }
   setInterval(_checkDayChange, 60 * 1000);
