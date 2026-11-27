@@ -583,11 +583,12 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .streak-badge-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:1px}
 .streak-badge-sub{font-size:11px;color:var(--text3);line-height:1.5}
 .streak-badge-next{font-size:10px;color:var(--amber);font-weight:500;margin-top:2px}
-.streak-milestones{display:flex;gap:6px;flex-wrap:wrap;margin-top:.625rem}
-.streak-milestone{padding:4px 10px;border-radius:12px;font-size:11px;font-weight:500;border:1.5px solid var(--border);color:var(--text4);background:transparent}
-.streak-milestone.unlocked{border-color:var(--amber-l);color:var(--amber);background:var(--amber-p)}
-.streak-milestone.locked{border-style:dashed;color:var(--text3)}
-.streak-milestone.current{border-color:var(--moss);color:var(--moss);background:var(--moss-p);font-weight:700}
+.streak-milestones{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:.875rem}
+.streak-milestone{flex:0 0 calc((100% - 40px)/5);aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:18px;border:1.5px solid var(--border);background:transparent;font-size:clamp(1.7rem,8.5vw,2.6rem);line-height:1}
+.streak-milestone.unlocked{border-color:var(--amber-l);background:var(--amber-p)}
+.streak-milestone.current{border-color:var(--moss);background:var(--moss-p);box-shadow:0 0 0 3px rgba(61,97,71,.14)}
+.streak-milestone.locked{border-style:dashed;background:var(--bg2)}
+.streak-milestone.locked span{filter:brightness(0) blur(4px);opacity:.15}
 
 .offline-banner{display:none;align-items:center;gap:8px;padding:8px 16px;background:#7A3E50;color:#fff;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;position:fixed;bottom:68px;left:50%;transform:translateX(-50%);z-index:9999;width:auto;max-width:min(480px,calc(100vw - 32px));border-radius:24px;box-shadow:0 4px 16px rgba(0,0,0,.18);box-sizing:border-box;white-space:nowrap}
 .offline-banner.show{display:flex}
@@ -621,6 +622,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
+<script src="streak.js"></script>
 </head>
 <body data-page="progress">
 
@@ -1327,11 +1329,7 @@ function buildStreakCard(){
   }
 
   // Streak — pakai _isDayActive (unified)
-  let streak=0; const dd=new Date();
-  while(streak<365){
-    const k=dd.toISOString().split('T')[0];
-    if(_isDayActive(k)){streak++;dd.setDate(dd.getDate()-1);}else break;
-  }
+  const streak = window.InarteStreak ? InarteStreak.calc().streak : calcOverallStreak();
   const _sn=document.getElementById('streak-num'); if(_sn) _sn.textContent=streak;
   const _td=document.getElementById('total-days'); if(_td) _td.textContent=allActiveKeys.size;
 
@@ -2304,8 +2302,8 @@ window.addEventListener('DOMContentLoaded', function(){
 });
 
 // ══ STREAK GAMIFICATION ══
-// Disamakan dengan tier di halaman Hari Ini (today.html: SP_TIERS)
-const STREAK_MILESTONES = [
+// Satu sumber tier: streak.js (daftar cadangan di bawah hanya kalau streak.js gagal dimuat)
+const STREAK_MILESTONES = window.InarteStreak ? InarteStreak.tiers : [
   {days:1,    badge:'🌱', title:'Tunas',      color:'#5A8A68'},
   {days:3,    badge:'🌿', title:'Tumbuh',     color:'#5A8A68'},
   {days:7,    badge:'🌳', title:'Berakar',    color:'#3D6147'},
@@ -2337,21 +2335,10 @@ function getNextMilestone(days){
   return null;
 }
 
-// Hitungan streak SAMA dengan halaman Hari Ini (termasuk hari istirahat), supaya angkanya tidak beda antar halaman
-if (typeof window.inarteCalcStreak !== 'function') {
-  window.inarteCalcStreak = function(){
-    const FREEZE_MAX = 2; // = SP_FREEZE_PER_MONTH di today.html
-    const today = new Date().toISOString().split('T')[0];
-    const d = new Date(); let streak = 0, freezeUsed = 0, pending = 0;
-    while (streak < 2000) {
-      const k = d.toISOString().split('T')[0];
-      if (_isDayActive(k)) { streak++; freezeUsed += pending; pending = 0; }
-      else if (k !== today) { if (++pending > FREEZE_MAX) break; }
-      d.setDate(d.getDate() - 1);
-    }
-    return { streak, freezeUsed };
-  };
-}
+window.addEventListener('inarte-streak-updated', function(e){
+  const sn=document.getElementById('streak-num'); if(sn) sn.textContent=e.detail.streak;
+  const bw=document.getElementById('badge-wrap'); if(bw && bw.innerHTML.trim()) renderStreakBadge(e.detail.streak,'badge-wrap');
+});
 
 function calcOverallStreak(){
   // Pakai kalkulasi terpusat dari today-streak.js kalau tersedia
@@ -2377,12 +2364,11 @@ function renderStreakBadge(streak, containerId){
   if(!el) return;
   const badge = getStreakBadge(streak);
   const next = getNextMilestone(streak);
+  const curTier = STREAK_MILESTONES.filter(x=>streak>=x.days).slice(-1)[0];
+  // Hanya badge. Yang belum terbuka = siluet buram (penasaran), tanpa teks / angka / tanda tanya.
   const milestoneHTML = STREAK_MILESTONES.map(m => {
-    const unlocked = streak >= m.days;
-    const isCur = unlocked && STREAK_MILESTONES.filter(x=>streak>=x.days).slice(-1)[0]===m;
-    // Yang belum tercapai dirahasiakan: hari-nya tampil, hadiahnya tidak
-    if(!unlocked) return '<span class="streak-milestone locked" title="Masih rahasia">❔ '+m.days+'h</span>';
-    return '<span class="streak-milestone unlocked '+(isCur?'current':'')+'" title="'+m.days+' hari">'+m.badge+' '+m.days+'h</span>';
+    if(streak < m.days) return '<div class="streak-milestone locked" aria-label="Belum terbuka"><span>'+m.badge+'</span></div>';
+    return '<div class="streak-milestone unlocked'+(curTier===m?' current':'')+'" title="'+m.title+'"><span>'+m.badge+'</span></div>';
   }).join('');
   el.innerHTML =
     '<div class="streak-badge-display">' +
@@ -2390,7 +2376,7 @@ function renderStreakBadge(streak, containerId){
       '<div class="streak-badge-info">' +
         '<div class="streak-badge-title">'+streak+' hari — '+badge.title+'</div>' +
         '<div class="streak-badge-sub">'+(streak===0?'Mulai hari ini!':'Kamu sudah konsisten sejauh ini.')+'</div>' +
-        (next ? '<div class="streak-badge-next">→ ❔ Kejutan baru dalam '+(next.days-streak)+' hari lagi</div>' : '<div class="streak-badge-next">🎉 Semua kejutan sudah terbuka!</div>') +
+        (next ? '<div class="streak-badge-next">Kejutan baru dalam '+(next.days-streak)+' hari lagi 🎁</div>' : '<div class="streak-badge-next">🎉 Semua kejutan sudah terbuka!</div>') +
       '</div>' +
     '</div>' +
     '<div class="streak-milestones">'+milestoneHTML+'</div>';
