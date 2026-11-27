@@ -254,7 +254,7 @@ function ld(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}c
 // ══ BOOT ══
 window.addEventListener('DOMContentLoaded',async()=>{
   // Hide splash after 800ms
-  setTimeout(()=>document.getElementById('splash').classList.add('hidden'),800);
+  setTimeout(()=>document.getElementById('splash').classList.add('hidden'),500);
 
   // Init Supabase FIRST — always needed, even after logout
   try{SB=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);}catch(e){SB=null;}
@@ -265,14 +265,14 @@ window.addEventListener('DOMContentLoaded',async()=>{
     localStorage.clear();
     // Sign out from Supabase too so session cookie ikut bersih
     if(SB){try{await SB.auth.signOut();}catch(e){}}
-    setTimeout(()=>showAuth(),900);
+    setTimeout(()=>showAuth(),500);
     return;
   }
 
   // Check if already has profile → go to app
   const profile=ld('inarte_profile');
   if(profile?.name){
-    setTimeout(()=>goToApp(),900);
+    setTimeout(()=>goToApp(),500);
     return;
   }
 
@@ -293,7 +293,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
   }
 
   // No session → show auth
-  setTimeout(()=>showAuth(),900);
+  setTimeout(()=>showAuth(),500);
 });
 
 // ══ ROUTING ══
