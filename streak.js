@@ -24,6 +24,9 @@
     {days:1000, badge:'✴️', title:'Abadi',      color:'gold'},
   ];
 
+  // Kunci tanggal LOKAL (YYYY-MM-DD), bukan UTC — supaya jam 00.00–07.00 WIB tidak masih dianggap kemarin
+  function dk(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
   function readJSON(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 
   function isDayActive(dateStr) {
@@ -39,11 +42,11 @@
   // Streak sampai hari ini. Hari ini belum diisi → tidak memutus, hanya dilewati.
   // Hari kosong dijembatani hari istirahat HANYA kalau setelahnya masih ada hari aktif.
   function calc() {
-    const today = new Date().toISOString().split('T')[0];
+    const today = dk(new Date());
     const d = new Date();
     let streak = 0, freezeUsed = 0, pending = 0;
     while (streak < 2000) {
-      const k = d.toISOString().split('T')[0];
+      const k = dk(d);
       if (isDayActive(k)) { streak++; freezeUsed += pending; pending = 0; }
       else if (k !== today) { if (++pending > FREEZE_MAX) break; }
       d.setDate(d.getDate() - 1);
