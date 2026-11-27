@@ -18,6 +18,13 @@
 //   InarteSync.pushAchievements(yearMonth) → untuk achievements
 // ============================================================
 
+// Kunci tanggal LOKAL (YYYY-MM-DD). Jangan pakai toISOString() untuk kunci tanggal:
+// itu UTC, jadi untuk WIB jam 00.00–07.00 masih terhitung "kemarin".
+window.inarteDateKey = function(d){
+  d = d || new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+};
+
 const InarteSync = (() => {
   let _sb = null;
   let _uid = null;
@@ -30,7 +37,7 @@ const InarteSync = (() => {
   function _sv(k, v) {
     try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) { console.warn('localStorage full:', e); }
   }
-  function _today() { return new Date().toISOString().split('T')[0]; }
+  function _today() { return window.inarteDateKey(); }
   function _ym() { const d = new Date(); return `${d.getFullYear()}_${d.getMonth()+1}`; }
 
   // ── Init: called after login ──
@@ -338,3 +345,37 @@ const InarteSync = (() => {
 // Pakai: window.inarteLD(key) / window.inarteSV(key, val)
 window.inarteLD = InarteSync.ld;
 window.inarteSV = InarteSync.sv;
+
+// Sertakan token login (kalau ada) di setiap panggilan /api/chat, supaya server bisa
+// membedakan user login (batas lebih longgar) dari tamu (batas per IP).
+(function(){
+  if (window.__inarteChatAuth) return; window.__inarteChatAuth = true;
+  const origFetch = window.fetch.bind(window);
+  function token(){
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (/^sb-.+-auth-token$/.test(k)) {
+          const v = JSON.parse(localStorage.getItem(k));
+          return (v && (v.access_token || (v.currentSession && v.currentSession.access_token))) || null;
+        }
+      }
+    } catch(e) {}
+    return null;
+  }
+  window.fetch = function(input, init){
+    try {
+      const url = typeof input === 'string' ? input : ((input && input.url) || '');
+      if (url.indexOf('/api/chat') !== -1) {
+        const t = token();
+        if (t) {
+          init = Object.assign({}, init);
+          const h = new Headers(init.headers || {});
+          if (!h.has('Authorization')) h.set('Authorization', 'Bearer ' + t);
+          init.headers = h;
+        }
+      }
+    } catch(e) {}
+    return origFetch(input, init);
+  };
+})();
