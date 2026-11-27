@@ -586,6 +586,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .streak-milestones{display:flex;gap:6px;flex-wrap:wrap;margin-top:.625rem}
 .streak-milestone{padding:4px 10px;border-radius:12px;font-size:11px;font-weight:500;border:1.5px solid var(--border);color:var(--text4);background:transparent}
 .streak-milestone.unlocked{border-color:var(--amber-l);color:var(--amber);background:var(--amber-p)}
+.streak-milestone.locked{border-style:dashed;color:var(--text3)}
 .streak-milestone.current{border-color:var(--moss);color:var(--moss);background:var(--moss-p);font-weight:700}
 
 .offline-banner{display:none;align-items:center;gap:8px;padding:8px 16px;background:#7A3E50;color:#fff;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:500;position:fixed;bottom:68px;left:50%;transform:translateX(-50%);z-index:9999;width:auto;max-width:min(480px,calc(100vw - 32px));border-radius:24px;box-shadow:0 4px 16px rgba(0,0,0,.18);box-sizing:border-box;white-space:nowrap}
@@ -2303,18 +2304,21 @@ window.addEventListener('DOMContentLoaded', function(){
 });
 
 // ══ STREAK GAMIFICATION ══
+// Disamakan dengan tier di halaman Hari Ini (today.html: SP_TIERS)
 const STREAK_MILESTONES = [
-  {days:3,   badge:'🌱', title:'Tunas',        color:'#5A8A68'},
-  {days:7,   badge:'🌿', title:'Tumbuh',       color:'#5A8A68'},
-  {days:14,  badge:'🌳', title:'Berakar',      color:'#3D6147'},
-  {days:21,  badge:'✨', title:'Bersinar',     color:'#9B6E2A'},
-  {days:30,  badge:'🔥', title:'Membara',      color:'#C47A60'},
-  {days:50,  badge:'⚡', title:'Bertenaga',    color:'#9B6E2A'},
-  {days:75,  badge:'🌊', title:'Mengalir',     color:'#2E5F7A'},
-  {days:100, badge:'💎', title:'Permata',      color:'#7D3E2C'},
-  {days:150, badge:'🏆', title:'Juara',        color:'#9B6E2A'},
-  {days:200, badge:'🌟', title:'Bintang',      color:'#9B6E2A'},
-  {days:365, badge:'👑', title:'Mahkota',      color:'#7D3E2C'},
+  {days:1,    badge:'🌱', title:'Tunas',      color:'#5A8A68'},
+  {days:3,    badge:'🌿', title:'Tumbuh',     color:'#5A8A68'},
+  {days:7,    badge:'🌳', title:'Berakar',    color:'#3D6147'},
+  {days:14,   badge:'✨', title:'Bersinar',   color:'#9B6E2A'},
+  {days:21,   badge:'🔥', title:'Membara',    color:'#C47A60'},
+  {days:30,   badge:'⚡', title:'Bertenaga',  color:'#9B6E2A'},
+  {days:50,   badge:'💎', title:'Permata',    color:'#2E5F7A'},
+  {days:100,  badge:'🏆', title:'Juara',      color:'#9B6E2A'},
+  {days:200,  badge:'🌟', title:'Bintang',    color:'#9B6E2A'},
+  {days:365,  badge:'👑', title:'Mahkota',    color:'#7D3E2C'},
+  {days:500,  badge:'🔱', title:'Legendaris', color:'#7D3E2C'},
+  {days:750,  badge:'🌌', title:'Kosmik',     color:'#4C4272'},
+  {days:1000, badge:'✴️', title:'Abadi',      color:'#7D3E2C'},
 ];
 
 function getStreakBadge(days){
@@ -2331,6 +2335,22 @@ function getNextMilestone(days){
     if(days < m.days) return m;
   }
   return null;
+}
+
+// Hitungan streak SAMA dengan halaman Hari Ini (termasuk hari istirahat), supaya angkanya tidak beda antar halaman
+if (typeof window.inarteCalcStreak !== 'function') {
+  window.inarteCalcStreak = function(){
+    const FREEZE_MAX = 2; // = SP_FREEZE_PER_MONTH di today.html
+    const today = new Date().toISOString().split('T')[0];
+    const d = new Date(); let streak = 0, freezeUsed = 0, pending = 0;
+    while (streak < 2000) {
+      const k = d.toISOString().split('T')[0];
+      if (_isDayActive(k)) { streak++; freezeUsed += pending; pending = 0; }
+      else if (k !== today) { if (++pending > FREEZE_MAX) break; }
+      d.setDate(d.getDate() - 1);
+    }
+    return { streak, freezeUsed };
+  };
 }
 
 function calcOverallStreak(){
@@ -2360,7 +2380,9 @@ function renderStreakBadge(streak, containerId){
   const milestoneHTML = STREAK_MILESTONES.map(m => {
     const unlocked = streak >= m.days;
     const isCur = unlocked && STREAK_MILESTONES.filter(x=>streak>=x.days).slice(-1)[0]===m;
-    return '<span class="streak-milestone '+(unlocked?'unlocked':'')+' '+(isCur?'current':'')+'" title="'+m.days+' hari">'+m.badge+' '+m.days+'h</span>';
+    // Yang belum tercapai dirahasiakan: hari-nya tampil, hadiahnya tidak
+    if(!unlocked) return '<span class="streak-milestone locked" title="Masih rahasia">❔ '+m.days+'h</span>';
+    return '<span class="streak-milestone unlocked '+(isCur?'current':'')+'" title="'+m.days+' hari">'+m.badge+' '+m.days+'h</span>';
   }).join('');
   el.innerHTML =
     '<div class="streak-badge-display">' +
@@ -2368,7 +2390,7 @@ function renderStreakBadge(streak, containerId){
       '<div class="streak-badge-info">' +
         '<div class="streak-badge-title">'+streak+' hari — '+badge.title+'</div>' +
         '<div class="streak-badge-sub">'+(streak===0?'Mulai hari ini!':'Kamu sudah konsisten sejauh ini.')+'</div>' +
-        (next ? '<div class="streak-badge-next">→ '+next.badge+' '+next.title+' dalam '+(next.days-streak)+' hari lagi</div>' : '<div class="streak-badge-next">🎉 Semua milestone tercapai!</div>') +
+        (next ? '<div class="streak-badge-next">→ ❔ Kejutan baru dalam '+(next.days-streak)+' hari lagi</div>' : '<div class="streak-badge-next">🎉 Semua kejutan sudah terbuka!</div>') +
       '</div>' +
     '</div>' +
     '<div class="streak-milestones">'+milestoneHTML+'</div>';
