@@ -262,12 +262,9 @@ const InarteSync = (() => {
     });
   }
 
-  async function pushFinance(year, month) {
+  // ym = "2026_11" (bulan 1-12) atau "pockets"
+  async function pushFinanceKey(ym) {
     if (!_ready) return;
-    const now = new Date();
-    const y = year || now.getFullYear();
-    const m = month || (now.getMonth() + 1);
-    const ym = `${y}_${m}`;
     const data = _ld(`inarte_fin_${ym}`);
     if (!data) return;
 
@@ -279,6 +276,14 @@ const InarteSync = (() => {
     }, { onConflict: 'user_id,year_month' });
 
     if (error) console.warn('[InarteSync] pushFinance error:', error.message);
+  }
+
+  // year, month = bulan 1–12 (BUKAN indeks 0–11)
+  async function pushFinance(year, month) {
+    const now = new Date();
+    const y = year || now.getFullYear();
+    const m = month || (now.getMonth() + 1);
+    return pushFinanceKey(`${y}_${m}`);
   }
 
   // ── HAID LOGS ──
@@ -332,6 +337,7 @@ const InarteSync = (() => {
     pushWellness,
     pushAchievements,
     pushFinance,
+    pushFinanceKey,
     pushHaid,
     pullAll: _pullAll,
     get ready() { return _ready; },
