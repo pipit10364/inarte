@@ -8,6 +8,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="INARTE"/>
 <title>INARTE — Perjalananmu, Caramu</title>
+<link rel="manifest" href="/manifest.webmanifest"/>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="INARTE"/>
+
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
 <style>
 :root{
@@ -87,6 +95,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js"></script>
+<script src="nara.js"></script>
 </head>
 <body>
 
@@ -254,7 +263,7 @@ function ld(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}c
 // ══ BOOT ══
 window.addEventListener('DOMContentLoaded',async()=>{
   // Hide splash after 800ms
-  setTimeout(()=>document.getElementById('splash').classList.add('hidden'),500);
+  setTimeout(()=>document.getElementById('splash').classList.add('hidden'),1000);
 
   // Init Supabase FIRST — always needed, even after logout
   try{SB=supabase.createClient(SUPABASE_URL,SUPABASE_ANON);}catch(e){SB=null;}
@@ -265,14 +274,14 @@ window.addEventListener('DOMContentLoaded',async()=>{
     localStorage.clear();
     // Sign out from Supabase too so session cookie ikut bersih
     if(SB){try{await SB.auth.signOut();}catch(e){}}
-    setTimeout(()=>showAuth(),500);
+    setTimeout(()=>showAuth(),1000);
     return;
   }
 
   // Check if already has profile → go to app
   const profile=ld('inarte_profile');
   if(profile?.name){
-    setTimeout(()=>goToApp(),500);
+    setTimeout(()=>goToApp(),1000);
     return;
   }
 
@@ -293,7 +302,7 @@ window.addEventListener('DOMContentLoaded',async()=>{
   }
 
   // No session → show auth
-  setTimeout(()=>showAuth(),500);
+  setTimeout(()=>showAuth(),1000);
 });
 
 // ══ ROUTING ══

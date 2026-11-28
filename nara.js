@@ -67,7 +67,21 @@
 .has-face{background:var(--nara-p,#FBF0E9)!important;color:transparent!important;font-size:0!important;padding:0!important;box-shadow:inset 0 0 0 1.5px var(--nara-l,#F0C4A8)!important;overflow:visible!important}
 .nara-fab.has-face{box-shadow:0 4px 14px rgba(196,114,78,.32),inset 0 0 0 2px var(--nara-l,#F0C4A8)!important;border:none!important}
 .nr-face{display:block;width:96%;height:96%}
-@media (prefers-reduced-motion:reduce){.nr *,.nr{animation:none!important}}`;
+
+.nr-mark{display:block;flex:none}
+.nr-word{display:inline-block}
+.topbar-logo.has-mark,.ds-logo.has-mark{display:flex;align-items:center;gap:7px}
+.nr-mark-top{width:32px;height:32px;margin-top:-2px}
+.nr-mark-side{width:28px;height:28px}
+.splash-logo.has-mark{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.nr-mark-splash{width:132px;height:132px;animation:nrPopIn .8s cubic-bezier(.34,1.56,.64,1) both}
+.auth-logo.has-mark,.ob-logo.has-mark{display:flex;flex-direction:column;align-items:flex-start;gap:.4rem}
+.splash-logo .nr-sprout path:nth-of-type(1){stroke:#86CC98}.splash-logo .nr-sprout path:nth-of-type(2){fill:#B4E6BE}.splash-logo .nr-sprout path:nth-of-type(3){fill:#86CC98}
+.nr-mark-auth{width:84px;height:84px}
+@keyframes nrPopIn{from{transform:scale(0) rotate(-14deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.nr-empty{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:6px;list-style:none}
+.nr-empty-face{display:block;width:62px;height:62px}
+@media (prefers-reduced-motion:reduce){.nr *,.nr,.nr-mark-splash{animation:none!important}}`;
 
   const TARGETS = [['.nara-av','happy'],['.nc-av','happy'],['.nw-av','excited'],['.nara-dot','happy'],['.nara-fab','happy']];
   function upgrade(root) {
@@ -92,7 +106,63 @@
     root.querySelectorAll('[data-nara]:not([data-nara-done])').forEach(function (el) {
       el.innerHTML = svg(el.dataset.nara); el.dataset.naraDone = '1';
     });
+    logos(root); tones(root); empties(root); sky();
   }
+
+  // ── Logo: Nara di samping/di atas tulisan INARTE
+  const LOGOS = [['.splash-logo','nr-mark-splash','excited',true],['.auth-logo','nr-mark-auth','happy',false],['.ob-logo','nr-mark-auth','happy',false],
+                 ['.topbar-logo','nr-mark-top','happy',false],['.ds-logo','nr-mark-side','happy',false]];
+  function logos(root) {
+    LOGOS.forEach(function (l) {
+      root.querySelectorAll(l[0]).forEach(function (el) {
+        if (el.dataset.markDone) return;
+        const word = document.createElement('span'); word.className = 'nr-word';
+        while (el.firstChild) word.appendChild(el.firstChild);
+        const mark = document.createElement('span');
+        mark.className = 'nr-mark ' + l[1] + (l[3] ? ' nr-jump' : '');
+        mark.innerHTML = svg(l[2]);
+        el.appendChild(mark); el.appendChild(word);
+        el.classList.add('has-mark'); el.dataset.markDone = '1';
+      });
+    });
+  }
+
+  // ── Warna kartu per tema (kelas tone-* diatur di fun.css)
+  const TONE_CARDS = '.section-card,.water-card,.mc-card,.menu-card,.action-card,.pg-section,.journal-card,.summary-card,.saving-card,.diagram-card,.cal-card,.stat-pill,.tracker-card,.tips-card';
+  const TONES = [[/air minum/i,'sky'],[/emosi/i,'amber'],[/mood|siklus/i,'rose'],[/tidur|energi/i,'dusk'],[/makan|menu|rekomendasi/i,'amber'],
+                 [/pemasukan/i,'moss'],[/gerak|olahraga/i,'moss'],[/tantangan/i,'clay'],[/nara/i,'nara'],[/pencapaian|streak/i,'amber'],[/jurnal/i,'clay'],
+                 [/tabungan|saving/i,'amber'],[/pengeluaran|transaksi/i,'sky'],[/pemasukan|habit|kebiasaan|total hari/i,'moss']];
+  function tones(root) {
+    root.querySelectorAll(TONE_CARDS).forEach(function (el) {
+      if (el.dataset.toned) return;
+      if (el.closest('[class*="welcome"],[class*="sheet"],[class*="overlay"],[class*="modal"]')) return;
+      const head = (el.innerText || '').trim().slice(0, 60);
+      if (!head) return; // belum terisi, coba lagi nanti
+      let t = 'sage';
+      for (let i = 0; i < TONES.length; i++) { if (TONES[i][0].test(head)) { t = TONES[i][1]; break; } }
+      el.classList.add('tone-' + t); el.dataset.toned = '1';
+    });
+  }
+
+  // ── Langit di kartu sapaan: awan peach (siang) / bulan + bintang sage (malam)
+  function sky() {
+    const g = document.querySelector('.greeting');
+    if (g) { const h = new Date().getHours(); g.dataset.sky = (h >= 18 || h < 5) ? 'night' : 'day'; }
+  }
+
+  // ── Nara di tampilan kosong
+  const EMPTY_SEL = '.ach-empty,.saving-empty,.habit-cons-empty,.list-empty';
+  function addEmptyFace(el) {
+    const f = document.createElement('span'); f.className = 'nr-empty-face'; f.innerHTML = svg('happy');
+    el.insertBefore(f, el.firstChild); el.classList.add('nr-empty'); el.dataset.naraDone = '1';
+  }
+  function empties(root) {
+    root.querySelectorAll(EMPTY_SEL).forEach(function (el) { if (!el.dataset.naraDone) addEmptyFace(el); });
+    root.querySelectorAll('li').forEach(function (li) {
+      if (!li.dataset.naraDone && /^Belum ada kebiasaan/.test(li.textContent.trim())) addEmptyFace(li);
+    });
+  }
+
   function setFace(el, expr) { if (el) { el.innerHTML = svg(expr); el.dataset.naraDone = '1'; } }
 
   const st = document.createElement('style'); st.id = 'nara-css'; st.textContent = CSS;

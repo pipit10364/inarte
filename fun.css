@@ -1,0 +1,53 @@
+/* ============================================================
+   fun.css — tampilan lebih ramah & bulat untuk INARTE
+   Dimuat PALING AKHIR di <head> (setelah <style> bawaan halaman).
+   Warna per tema kartu diatur lewat kelas tone-* yang dipasang nara.js.
+   ============================================================ */
+
+/* 1) Lebih bulat (berlaku juga di mode gelap) */
+:root{--r:28px;--rsm:20px;--rxs:14px}
+
+/* 2) Teks tidak lagi hitam pekat: tinta hijau-lumut yang hangat (mode terang saja) */
+:root:not([data-theme="dark"]){
+  --text:#2B3A30; --text2:#4D5D52; --text3:#74857A; --text4:#9DAEA2;
+  --sh:0 4px 20px rgba(61,97,71,.08),0 1px 4px rgba(61,97,71,.05);
+  --sh-md:0 8px 30px rgba(61,97,71,.12),0 2px 8px rgba(61,97,71,.06);
+}
+
+/* 3) Warna kartu per tema (mode terang) */
+.tone-sky  {--tn:#2E5F7A;--tn-bg:#EAF4FA;--tn-bd:#CFE4F1}
+.tone-rose {--tn:#A04661;--tn-bg:#FCEFF3;--tn-bd:#F2D4DE}
+.tone-amber{--tn:#9B6E2A;--tn-bg:#FDF4E0;--tn-bd:#F1DFB0}
+.tone-moss {--tn:#3D6147;--tn-bg:#EBF4EE;--tn-bd:#CFE4D5}
+.tone-dusk {--tn:#6A5CA0;--tn-bg:#F1EEF9;--tn-bd:#DCD6EE}
+.tone-clay {--tn:#B5603E;--tn-bg:#FCEFE7;--tn-bd:#F2D5C4}
+.tone-sage {--tn:#5E7F68;--tn-bg:#EEF4EF;--tn-bd:#D6E4DA}
+.tone-nara {--tn:#C4724E;--tn-bg:#FBF0E9;--tn-bd:#F0D2BE}
+:root:not([data-theme="dark"]) [class*="tone-"]{background:var(--tn-bg)!important;border-color:var(--tn-bd)!important;background-image:none}
+:root:not([data-theme="dark"]) [class*="tone-"] :is([class*="lbl"],[class*="label"],[class*="-title"],[class*="section-badge"]):not([class*="jtab"]):not([class*="nara"]):not([class*="mood-opt"]){color:var(--tn)!important}
+:root:not([data-theme="dark"]) [class*="tone-"] :is(.theme-chip,.ach-theme-btn){background:rgba(255,255,255,.75);border-color:var(--tn-bd);color:var(--tn)}
+
+/* 4) Bubble "isi kepala Nara": avatar di luar, gelembung dengan titik-titik pikiran */
+.greeting-nara,.nara-surface{background:none!important;border:none!important;border-radius:0!important;padding:.2rem 0 0!important;gap:20px!important;align-items:flex-end!important}
+.greeting-nara .nara-dot,.nara-surface .nara-av{width:46px!important;height:46px!important;flex:none;background:transparent!important;box-shadow:none!important}
+.greeting-nara .nara-voice,.nara-surface .nara-voice{position:relative;background:var(--nara-p);border:1.5px solid var(--nara-l);border-radius:24px 24px 24px 8px;padding:.7rem 1rem}
+.greeting-nara .nara-voice::before,.nara-surface .nara-voice::before{content:'';position:absolute;left:-11px;bottom:12px;width:11px;height:11px;border-radius:50%;background:var(--nara-p);border:1.5px solid var(--nara-l)}
+.greeting-nara .nara-voice::after,.nara-surface .nara-voice::after{content:'';position:absolute;left:-20px;bottom:4px;width:6px;height:6px;border-radius:50%;background:var(--nara-p);border:1.5px solid var(--nara-l)}
+
+/* 5) Langit di kartu sapaan (Hari Ini): awan peach siang, bulan + bintang sage malam */
+.greeting{position:relative}
+.greeting::before{content:'';position:absolute;right:14px;top:12px;width:118px;height:56px;pointer-events:none;background-repeat:no-repeat;background-size:contain;background-position:right top;animation:skyDrift 16s ease-in-out infinite alternate}
+.greeting[data-sky="day"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 56'%3E%3Cg fill='%23F6C8AC'%3E%3Cellipse cx='86' cy='38' rx='27' ry='12'/%3E%3Ccircle cx='73' cy='27' r='13'/%3E%3Ccircle cx='94' cy='25' r='10'/%3E%3C/g%3E%3Cg fill='%23FBDCC8'%3E%3Cellipse cx='32' cy='22' rx='19' ry='8'/%3E%3Ccircle cx='26' cy='15' r='8'/%3E%3Ccircle cx='39' cy='13' r='6'/%3E%3C/g%3E%3C/svg%3E")}
+.greeting[data-sky="night"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 56'%3E%3Cpath d='M100 6a19 19 0 1 0 9 34a15 15 0 1 1-9-34z' fill='%23F7E3A1'/%3E%3Cg fill='%23A9C7B1'%3E%3Cpath d='M30 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3Cpath d='M62 32l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z'/%3E%3Ccircle cx='76' cy='12' r='1.8'/%3E%3Ccircle cx='12' cy='36' r='1.6'/%3E%3C/g%3E%3C/svg%3E")}
+@keyframes skyDrift{from{transform:translateX(0)}to{transform:translateX(-12px)}}
+.greeting>*{position:relative}
+
+/* 6) Tips: bintang sage menggantikan lingkaran polos */
+.tips-card::after{width:96px!important;height:50px!important;top:auto!important;bottom:6px!important;right:12px!important;border-radius:0!important;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 50'%3E%3Cg fill='%23A9C7B1'%3E%3Cpath d='M70 8l2.4 6.2 6.2 2.4-6.2 2.4L70 25l-2.4-6-6.2-2.4 6.2-2.4z'/%3E%3Cpath d='M88 30l1.6 4 4 1.6-4 1.6L88 41l-1.6-3.8-4-1.6 4-1.6z'/%3E%3Ccircle cx='50' cy='30' r='2'/%3E%3Ccircle cx='84' cy='8' r='1.6'/%3E%3C/g%3E%3C/svg%3E") no-repeat right top/contain!important}
+
+/* 7) Tepi bergelombang di bawah topbar (ala Loop) */
+.topbar{position:sticky;border-bottom-color:transparent!important}
+.topbar::after{content:'';position:absolute;left:0;right:0;bottom:-9px;height:10px;pointer-events:none;filter:drop-shadow(0 1.5px 1px rgba(61,97,71,.13));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='10' viewBox='0 0 44 10'%3E%3Cpath d='M0 0H44V2Q33 11 22 2T0 2Z' fill='%23F4EFE8' fill-opacity='.93'/%3E%3C/svg%3E") repeat-x left top/44px 10px}
+[data-theme="dark"] .topbar::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='10' viewBox='0 0 44 10'%3E%3Cpath d='M0 0H44V2Q33 11 22 2T0 2Z' fill='%231A1814' fill-opacity='.93'/%3E%3C/svg%3E")}
+
+@media (prefers-reduced-motion:reduce){.greeting::before{animation:none}}
