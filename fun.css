@@ -23,9 +23,32 @@
 .tone-clay {--tn:#B5603E;--tn-bg:#FCEFE7;--tn-bd:#F2D5C4}
 .tone-sage {--tn:#5E7F68;--tn-bg:#EEF4EF;--tn-bd:#D6E4DA}
 .tone-nara {--tn:#C4724E;--tn-bg:#FBF0E9;--tn-bd:#F0D2BE}
-:root:not([data-theme="dark"]) [class*="tone-"]{background:var(--tn-bg)!important;border-color:var(--tn-bd)!important;background-image:none}
-:root:not([data-theme="dark"]) [class*="tone-"] :is([class*="lbl"],[class*="label"],[class*="-title"],[class*="section-badge"]):not([class*="jtab"]):not([class*="nara"]):not([class*="mood-opt"]){color:var(--tn)!important}
-:root:not([data-theme="dark"]) [class*="tone-"] :is(.theme-chip,.ach-theme-btn){background:rgba(255,255,255,.75);border-color:var(--tn-bd);color:var(--tn)}
+ [class*="tone-"]{background:var(--tn-bg)!important;border-color:var(--tn-bd)!important;background-image:none}
+ [class*="tone-"] :is([class*="lbl"],[class*="label"],[class*="-title"],[class*="section-badge"]):not([class*="jtab"]):not([class*="nara"]):not([class*="mood-opt"]){color:var(--tn)!important}
+ [class*="tone-"] :is(.theme-chip,.ach-theme-btn){background:rgba(255,255,255,.75);border-color:var(--tn-bd);color:var(--tn)}
+[data-theme="dark"] [class*="tone-"] :is(.theme-chip,.ach-theme-btn){background:rgba(255,255,255,.07)}
+
+
+/* 3b) MODE GELAP — aksen lebih jenuh, teks & garis lebih terbaca, kartu bernuansa per tema */
+[data-theme="dark"]{
+  --text:#F6F0E6; --text2:#D6CEC0; --text3:#A9A194; --text4:#80786C;
+  --border:#4C453A; --border-l:#3E382F;
+  --moss:#6FBF86; --moss-d:#4C9A66; --moss-l:#2F5A3E; --moss-p:#1C3225; --moss-mid:#86D49C;
+  --clay:#EA906E; --clay-l:#6B3524; --clay-p:#34211A;
+  --amber:#F0B84E; --amber-l:#7A5A1E; --amber-p:#33270F;
+  --sky:#62B8DC; --sky-l:#2E5C72; --sky-p:#162A3B;
+  --rose:#E67C9A; --rose-l:#6A2A40; --rose-p:#331724;
+  --dusk:#A198F0; --dusk-p:#221F3E;
+  --nara:#F59E6A; --nara-d:#C6703F; --nara-l:#74402A; --nara-p:#3C2417;
+}
+[data-theme="dark"] .tone-sky  {--tn:#72C6EA;--tn-bg:#14293A;--tn-bd:#2C5872}
+[data-theme="dark"] .tone-rose {--tn:#F28FAD;--tn-bg:#321825;--tn-bd:#693350}
+[data-theme="dark"] .tone-amber{--tn:#F6C464;--tn-bg:#30250F;--tn-bd:#6E5220}
+[data-theme="dark"] .tone-moss {--tn:#88D79E;--tn-bg:#162C20;--tn-bd:#31603F}
+[data-theme="dark"] .tone-dusk {--tn:#B5ADF7;--tn-bg:#201D3C;--tn-bd:#4A4384}
+[data-theme="dark"] .tone-clay {--tn:#F2A583;--tn-bg:#321E17;--tn-bd:#6C4334}
+[data-theme="dark"] .tone-sage {--tn:#93CBA4;--tn-bg:#17271F;--tn-bd:#345442}
+[data-theme="dark"] .tone-nara {--tn:#F7AC78;--tn-bg:#2F1D13;--tn-bd:#6F4228}
 
 /* 4) Bubble "isi kepala Nara": avatar di luar, gelembung dengan titik-titik pikiran */
 .greeting-nara,.nara-surface{background:none!important;border:none!important;border-radius:0!important;padding:.2rem 0 0!important;gap:20px!important;align-items:flex-end!important}
