@@ -59,6 +59,7 @@ const InarteSync = (() => {
       _pullAchievements(),
       _pullFinance(),
       _pullHaidLogs(),
+      _pullGoals(),
     ]);
     console.log('[InarteSync] pull complete');
     // Dispatch event so pages can re-render
@@ -286,6 +287,27 @@ const InarteSync = (() => {
     return pushFinanceKey(`${y}_${m}`);
   }
 
+  // ── GOALS (satu baris per user; versi terbaru menang) ──
+  async function _pullGoals() {
+    const { data, error } = await _sb.from('goals').select('data, updated_at').eq('user_id', _uid).maybeSingle();
+    if (error || !data || !data.data) return;
+    const local = _ld('inarte_goals');
+    const remoteAt = (data.data && data.data.updatedAt) || 0;
+    const localAt = (local && local.updatedAt) || 0;
+    if (remoteAt >= localAt) _sv('inarte_goals', data.data);
+    else pushGoals(); // data lokal lebih baru → kirim ke server, jangan ditimpa
+  }
+
+  async function pushGoals() {
+    if (!_ready) return;
+    const data = _ld('inarte_goals');
+    if (!data) return;
+    const { error } = await _sb.from('goals').upsert({
+      user_id: _uid, data: data, updated_at: new Date().toISOString(),
+    }, { onConflict: 'user_id' });
+    if (error) console.warn('[InarteSync] pushGoals error:', error.message);
+  }
+
   // ── HAID LOGS ──
   async function _pullHaidLogs() {
     const { data, error } = await _sb
@@ -338,6 +360,7 @@ const InarteSync = (() => {
     pushAchievements,
     pushFinance,
     pushFinanceKey,
+    pushGoals,
     pushHaid,
     pullAll: _pullAll,
     get ready() { return _ready; },
@@ -372,7 +395,7 @@ window.inarteSV = InarteSync.sv;
   window.fetch = function(input, init){
     try {
       const url = typeof input === 'string' ? input : ((input && input.url) || '');
-      if (url.indexOf('/api/chat') !== -1) {
+      if (url.indexOf('/api/') !== -1) {
         const t = token();
         if (t) {
           init = Object.assign({}, init);
