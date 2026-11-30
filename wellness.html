@@ -618,6 +618,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 <script src="streak.js"></script>
 <script src="nara.js"></script>
 <link rel="stylesheet" href="fun.css"/>
+<link rel="stylesheet" href="target.css"/>
 </head>
 <body data-page="wellness">
 
@@ -768,33 +769,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
   <!-- DESKTOP: right col = achievement -->
   <div class="ws-right-col">
   <!-- 2. ACHIEVEMENT -->
-  <div class="section-divider">Pencapaian Bulan Ini</div>
-  <div class="section-card">
-    <div class="section-head">
-      <div class="section-title">
-        <div class="s-icon">
-          <svg class="si" style="color:var(--amber)" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-        </div>
-        Pencapaian
-      </div>
-      <span class="section-badge" id="ach-badge">0 tercapai</span>
-    </div>
-    <div class="section-body">
-      <div class="ach-month-lbl" id="ach-month"></div>
-      <div class="ach-themes" id="ach-themes"></div>
-      <div class="ach-suggestions" id="ach-suggestions">
-        <div class="ach-sug-label" id="ach-sug-label">Pilih pencapaian</div>
-        <div class="ach-sug-chips" id="ach-sug-chips"></div>
-      </div>
-      <ul class="ach-list" id="ach-list"></ul>
-      <div class="ach-add-row">
-        <input class="ach-add-inp" id="ach-add-inp" placeholder="Tulis pencapaianmu..." maxlength="80" onkeydown="if(event.key==='Enter')addAch()"/>
-        <input class="ach-target-inp" id="ach-target-inp" type="number" placeholder="×" min="1" max="999" value="1"/>
-        <button class="ach-add-btn" onclick="addAch()">+ Tambah</button>
-      </div>
-      <div class="ach-add-hint">Angka = berapa kali ingin dicapai bulan ini</div>
-    </div>
-  </div>
+  <div id="tg-sec"></div>
   </div><!-- end ws-right-col -->
 
   <!-- NARA RESPONSE -->
@@ -812,6 +787,20 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 
 <!-- SHEET OVERLAY -->
 <div class="sheet-overlay" id="sheet-overlay" onclick="closeSheet()"></div>
+
+<!-- TARGET: wizard -->
+<div class="bottom-sheet" id="sheet-tg-new">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><span class="sheet-title">Nara · Target tahunan</span><button class="sheet-close" onclick="closeSheet()">✕</button></div>
+  <div class="sheet-body" id="tg-new-body"></div>
+</div>
+
+<!-- TARGET: detail -->
+<div class="bottom-sheet" id="sheet-tg-detail">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><span class="sheet-title" id="tg-detail-title">Target</span><button class="sheet-close" onclick="closeSheet()">✕</button></div>
+  <div class="sheet-body" id="tg-detail-body"></div>
+</div>
 
 <!-- SLEEP SHEET -->
 <div class="bottom-sheet" id="sheet-sleep">
@@ -1104,7 +1093,7 @@ window.addEventListener('DOMContentLoaded', async ()=>{
     }catch(e){ console.warn('Sync init failed:', e); }
   }
   buildTopbar(); buildEPInner(); buildWheelCompact();
-  buildAchSection(); restoreWellness();
+  restoreWellness();
 
   // Restore sleep arc — hitung ulang dari sleepStart/sleepEnd kalau sleepHrs belum tersimpan
   if(W.sleepHrs){
@@ -2767,5 +2756,6 @@ function dismissWelcome() {
   });
 })();
 </script>
+<script src="target.js"></script>
 </body>
 </html>
