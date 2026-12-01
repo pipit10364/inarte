@@ -176,22 +176,29 @@ const InarteSync = (() => {
     data.forEach(row => {
       const key = `inarte_wellness_${row.date}`;
       const local = _ld(key) || {};
-      const sbUpdated = new Date(row.updated_at).getTime();
-      const localUpdated = local._updatedAt || 0;
-      if (sbUpdated >= localUpdated) {
-        _sv(key, {
-          sleepStart: row.sleep_start,
-          sleepEnd: row.sleep_end,
-          broad: row.broad,
-          emotions: row.emotions || [],
-          why: row.why,
-          journalText: row.journal,
-          gratText: row.grat,
-          hopeText: row.hope,
-          _updatedAt: sbUpdated,
-        });
-      }
+      const serverFields = {
+        sleepStart: row.sleep_start,
+        sleepEnd: row.sleep_end,
+        broad: row.broad,
+        emotions: row.emotions || [],
+        why: row.why,
+        journalText: row.journal,
+        gratText: row.grat,
+        hopeText: row.hope,
+      };
+      // Ada perubahan lokal yang belum pernah terkirim? Jangan ditimpa — kirim saja ke server.
+      if (local._srvSig && local._srvSig !== _wSig(local)) { pushWellness(row.date); return; }
+      _sv(key, Object.assign({}, local, serverFields, {
+        _updatedAt: new Date(row.updated_at).getTime(),
+        _srvSig: _wSig(serverFields),
+      }));
     });
+  }
+
+  // Tanda tangan kolom yang tersinkron (untuk mendeteksi perubahan lokal yang belum terkirim)
+  function _wSig(o) {
+    const F = ['sleepStart', 'sleepEnd', 'broad', 'emotions', 'why', 'journalText', 'gratText', 'hopeText'];
+    return JSON.stringify(F.map(k => (o[k] == null ? null : o[k])));
   }
 
   async function pushWellness(date) {
@@ -213,7 +220,9 @@ const InarteSync = (() => {
       hope: W.hopeText || null,
     }, { onConflict: 'user_id,date' });
 
-    if (error) console.warn('[InarteSync] pushWellness error:', error.message);
+    if (error) { console.warn('[InarteSync] pushWellness error:', error.message); return; }
+    const W2 = _ld(`inarte_wellness_${d}`);
+    if (W2) { W2._srvSig = _wSig(W2); _sv(`inarte_wellness_${d}`, W2); }
   }
 
   // ── ACHIEVEMENTS ──
