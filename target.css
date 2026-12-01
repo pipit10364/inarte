@@ -163,3 +163,35 @@
 .tg-hist-nara{font-size:12.5px;line-height:1.6;color:var(--text);background:var(--nara-p);border:1.5px solid var(--nara-l);border-radius:16px;padding:9px 12px;margin-top:4px}
 .tg-edit{margin-top:14px;border:1.5px solid var(--border);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .tg-edit-t{font-size:14px;font-weight:700;color:var(--text)}
+
+/* ── peringatan AI & tombol sudahi ── */
+.ai-points{margin:4px 0 12px;padding:0 4px 0 22px;display:flex;flex-direction:column;gap:9px;font-size:13px;line-height:1.6;color:var(--text)}
+.ai-points li::marker{color:var(--nara)}
+.ai-actions{flex-direction:column;align-items:stretch}
+.ai-actions .tg-btn{width:100%}
+.ai-actions .tg-link{align-self:center}
+.tg-stop,.gr-stop-sm{border:none;background:none;color:var(--text3);font:500 12px 'DM Sans',sans-serif;text-decoration:underline;padding:12px 4px;cursor:pointer;min-height:44px;align-self:center}
+
+/* ── grammar di jurnal ── */
+.gr-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.gr-btn{border:1.5px solid var(--nara);background:var(--nara-p);color:var(--nara);font:600 12.5px 'DM Sans',sans-serif;padding:9px 14px;border-radius:18px;min-height:40px;cursor:pointer}
+.gr-undo{border:1.5px solid var(--border);background:transparent;color:var(--text2);font:500 12px 'DM Sans',sans-serif;padding:9px 12px;border-radius:16px;min-height:40px;cursor:pointer}
+.gr-stop{border:none;background:none;color:var(--text3);font:500 11.5px 'DM Sans',sans-serif;text-decoration:underline;padding:9px 4px;min-height:40px;cursor:pointer}
+.gr-lv{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:var(--text2)}
+.gr-lv span{margin-right:2px}
+.gr-sec{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin:14px 2px 6px}
+.gr-sec small{font-weight:500;letter-spacing:0;text-transform:none;margin-left:4px}
+.gr-box{border:1.5px solid var(--border);border-radius:18px;padding:12px 14px;font-size:14px;line-height:1.7;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.gr-new{background:var(--moss-p);border-color:var(--moss-l)}
+.gr-box mark{background:rgba(237,190,106,.45);color:inherit;border-radius:5px;padding:0 2px}
+.gr-ch{padding:8px 4px;border-bottom:1px solid var(--border-l);font-size:13px;color:var(--text)}
+.gr-ch s{color:var(--clay);text-decoration-thickness:1.5px}
+.gr-ch b{color:var(--moss)}
+.gr-ch span{color:var(--text3)}
+.gr-why{font-size:12px;color:var(--text2);margin-top:3px;line-height:1.5}
+.gr-alt{margin-bottom:10px}
+.gr-alt-p{font-size:12.5px;color:var(--text2);margin-bottom:6px}
+.gr-skel{height:56px;border-radius:16px;background:linear-gradient(90deg,var(--bg2),var(--border-l),var(--bg2));background-size:200% 100%;animation:grSh 1.2s linear infinite;margin-top:10px}
+.gr-skel.short{height:34px;width:62%}
+@keyframes grSh{from{background-position:200% 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.gr-skel{animation:none}}
