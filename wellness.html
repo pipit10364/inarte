@@ -788,6 +788,20 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 <!-- SHEET OVERLAY -->
 <div class="sheet-overlay" id="sheet-overlay" onclick="closeSheet()"></div>
 
+<!-- AI: peringatan Nara -->
+<div class="bottom-sheet" id="sheet-ai-notice">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><span class="sheet-title">Sebelum mulai</span><button class="sheet-close" onclick="AIC.decline()">✕</button></div>
+  <div class="sheet-body" id="ai-notice-body"></div>
+</div>
+
+<!-- GRAMMAR -->
+<div class="bottom-sheet" id="sheet-gr">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><span class="sheet-title">Nara · English</span><button class="sheet-close" onclick="closeSheet()">✕</button></div>
+  <div class="sheet-body" id="gr-body"></div>
+</div>
+
 <!-- TARGET: wizard -->
 <div class="bottom-sheet" id="sheet-tg-new">
   <div class="sheet-handle"></div>
@@ -1742,6 +1756,11 @@ function openJournal(id){
     <div>
       <textarea class="jfs-ta${id!=='cerita'?' short':''}" id="jfs-ta" placeholder="${cfg.placeholder}" oninput="updateJfsChar()">${W[cfg.field]||''}</textarea>
       <div class="jfs-char" id="${charId}"></div>
+      <div class="gr-row">
+        <button class="gr-btn" onclick="GR.open()">✨ Bantu English-ku</button>
+        <button class="gr-undo" id="gr-undo" style="display:none" onclick="GR.undo()">Kembalikan tulisan asli</button>
+        <button class="gr-stop" id="gr-stop" style="display:none" onclick="GR.stop()">Sudahi pakai grammar</button>
+      </div>
     </div>
     ${cfg.hasPhoto?`
     <div>
@@ -1758,6 +1777,7 @@ function openJournal(id){
     </div>`:''}`;
   if(cfg.hasPhoto)renderJfsPhotos();
   updateJfsChar();
+  if(window.GR)GR.onOpenJournal();
   const fs=document.getElementById('journal-fullscreen');
   fs.style.display='flex';
   requestAnimationFrame(()=>{fs.style.transform='translateY(0)';fs.style.transition='transform .35s cubic-bezier(.32,.72,0,1)'});
@@ -1775,6 +1795,7 @@ function saveJournalEntry(){
   const val=document.getElementById('jfs-ta').value;
   W[cfg.field]=val;
   sv('inarte_wellness_'+TODAY,W);
+  if(typeof InarteSync!=='undefined'&&InarteSync.ready) InarteSync.pushWellness(TODAY); // jurnal langsung ikut tersinkron
   updateJournalPreviews();
   closeJournal();
   showToast('Tersimpan (◕ᴗ◕✿)');
@@ -2756,6 +2777,8 @@ function dismissWelcome() {
   });
 })();
 </script>
+<script src="ai-consent.js"></script>
 <script src="target.js"></script>
+<script src="grammar.js"></script>
 </body>
 </html>
