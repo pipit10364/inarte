@@ -248,6 +248,7 @@
       if (window.__tgArch) html += `<div class="tg-arch">` + past.map(g => `<div class="tg-arch-item tone-${areaOf(g.area).tone}" onclick="TG.openDetail('${g.id}')">
         <div><b>${esc(g.title)}</b><span>${g.status === 'done' ? 'Selesai' : 'Diarsipkan'} · ${esc(progressText(g))}</span></div><em>${g.year}</em></div>`).join('') + `</div>`;
     }
+    if (window.AIC && AIC.isOn('target')) html += `<button class="tg-stop" onclick="AIC.stop('target')">${AIC.featureLabel('target')}</button>`;
     host.innerHTML = html;
     if (window.InarteNara) InarteNara.upgrade(host);
   }
@@ -284,9 +285,12 @@
     return { title: g.title, area: g.area, kind: g.kind, unit: g.unit || '', target: g.target || 0, baseline: g.baseline, endMonth: g.deadlineMonth ? g.deadlineMonth - 1 : 11,
              why: g.why || '', note: g.note || '', smart: g.smart || {}, questions: g.questions || [], rhythm: 'rata', steps: [] };
   }
+  function startNew() { NEW = freshNew(); renderNew(); openSheet('tg-new'); }
+  function startManual() { NEW = freshNew(); window.TG.addManual(); }
+  // Peringatan Nara (data bisa dipakai Gemini) tampil dulu sampai user setuju; ada jalur manual tanpa AI.
   function openNew() {
-    NEW = freshNew();
-    renderNew(); openSheet('tg-new');
+    if (window.AIC) AIC.gate('target', startNew, { manual: startManual });
+    else startNew();
   }
   const examples = ['Lulus sertifikasi di Juni', 'Nabung 20 juta', 'Baca 12 buku', 'Lari 10K', 'Capai KPI penjualan kuartal 4'];
 
@@ -393,6 +397,7 @@
   }
 
   async function parseText() {
+    if (window.AIC && !AIC.isOn('target')) { AIC.gate('target', parseText, { manual: function () { window.TG.addManual(); } }); return; }
     const N = NEW, text = (N.text || '').trim();
     if (text.length < 3) { N.err = 'Tulis dulu targetmu ya, satu kalimat pun cukup.'; renderNew(); return; }
     N.busy = true; N.err = ''; renderNew();
@@ -430,9 +435,11 @@
     await Promise.all(N.goals.map(async g => {
       if (g.endMonth < start) g.endMonth = start;
       if (g.kind !== 'milestone') return;
+      const useAI = !window.AIC || AIC.isOn('target');
       const sig = `${g.title}|${g.why}|${g.endMonth}|${start}`;
       if (g.steps && g.steps.length && g._sig === sig) return;
       try {
+        if (!useAI) throw new Error('manual');
         const j = await postGoals({ op: 'milestones', goal: { title: g.title, why: g.why, baseline: g.baseline == null ? '' : String(g.baseline) }, startMonth: start + 1, endMonth: g.endMonth + 1 });
         g.steps = (j.steps || []).map(s => ({ month: s.month - 1, text: s.text }));
       } catch (e) { g.steps = []; }
@@ -687,5 +694,6 @@
   // render saat siap & setelah data sinkron masuk
   function start() { renderSection(); }
   window.addEventListener('inarte-sync-ready', renderSection);
+  window.addEventListener('inarte-ai-change', renderSection);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 50); }); else setTimeout(start, 50);
 })();
