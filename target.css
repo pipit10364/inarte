@@ -195,3 +195,21 @@
 .gr-skel.short{height:34px;width:62%}
 @keyframes grSh{from{background-position:200% 0}to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.gr-skel{animation:none}}
+
+/* ── grammar: kalimat demi kalimat ── */
+.gr-s{border:1.5px solid var(--border);border-radius:18px;padding:11px 13px;margin-bottom:8px}
+.gr-s.ok{background:var(--moss-p);border-color:var(--moss-l)}
+.gr-s.fix{background:var(--surface)}
+.gr-s.fix.sel{border-color:var(--amber);background:var(--amber-p)}
+.gr-badge{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:10px;margin-bottom:6px}
+.gr-badge.ok{background:rgba(255,255,255,.6);color:var(--moss)}
+[data-theme="dark"] .gr-badge.ok{background:rgba(255,255,255,.08)}
+.gr-badge.fix{background:var(--amber-p);color:var(--amber)}
+.gr-st{font-size:13.5px;line-height:1.6;color:var(--text)}
+.gr-st s{color:var(--clay);text-decoration-thickness:1.5px}
+.gr-sf{font-size:13.5px;line-height:1.6;color:var(--moss);font-weight:600;margin-top:3px}
+.gr-use{display:flex;align-items:center;gap:9px;margin-top:8px;font-size:12.5px;color:var(--text2);cursor:pointer;min-height:36px}
+.gr-use input{width:20px;height:20px;accent-color:var(--moss)}
+
+.tg-edit-btn{border:1.5px solid var(--tn,var(--moss));background:transparent;color:var(--tn,var(--moss));font:600 12px 'DM Sans',sans-serif;padding:7px 12px;border-radius:14px;min-height:36px;cursor:pointer;margin-top:4px}
+.tg-log-row .tg-x{width:36px;height:36px}

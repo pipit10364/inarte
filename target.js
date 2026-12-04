@@ -530,7 +530,7 @@
       <div class="tg-det-top"><div class="tg-ring">${ring(pct(g), 74)}</div><div class="tg-det-info">
         <span class="tg-area">${esc(a.label)}</span> ${paceChip(g)}
         <div class="tg-det-prog">${esc(progressText(g))}</div>
-        <div class="tg-det-sub">${g.status === 'active' ? `Versi ${g.version} · sampai ${MONTHS[g.endMonth]} ${g.year}` : g.status === 'done' ? 'Selesai' : 'Diarsipkan' + (g.archiveReason ? ' — ' + esc(g.archiveReason) : '')}</div></div></div>
+        <div class="tg-det-sub">${g.status === 'active' ? `Versi ${g.version} · sampai ${MONTHS[g.endMonth]} ${g.year}` : g.status === 'done' ? 'Selesai' : 'Diarsipkan' + (g.archiveReason ? ' — ' + esc(g.archiveReason) : '')}</div>${g.status === 'active' ? `<button class="tg-edit-btn" onclick="TG.editOpen('${g.id}')">✎ Ubah target</button>` : ''}</div></div>
       <div class="tg-chart">${chart(g)}<div class="tg-legend"><span><i class="plan"></i>Rencana</span><span><i class="act"></i>Progresmu</span></div></div>
       ${(sm.s || sm.m || sm.a || sm.r || sm.t) ? `<div class="tg-smart">${[['S', 'Spesifik', sm.s], ['M', 'Terukur', sm.m], ['A', 'Awal', sm.a], ['R', 'Alasan', sm.r], ['T', 'Waktu', sm.t]].filter(x => x[2]).map(x => `<div><b>${x[0]}</b><span>${esc(x[2])}</span></div>`).join('')}</div>` : ''}
     </div>`;
@@ -557,7 +557,11 @@
         <button class="tg-btn primary" onclick="TG.addLog('${g.id}')">Catat</button></div>`;
     }
     if (g.kind === 'count' && g.log.length) {
-      h += `<div class="tg-log">` + g.log.slice().reverse().slice(0, 6).map(l => `<div class="tg-log-row"><span>${esc(l.date.slice(8))} ${MON3[+l.date.slice(5, 7) - 1]} · ${esc(l.note || 'progres')}</span><b>+${fmtVal(g, l.amount)}</b>${g.status === 'active' ? `<button class="tg-x" onclick="TG.delLog('${g.id}','${l.id}')" aria-label="Hapus">✕</button>` : ''}</div>`).join('') + `</div>`;
+      const logs = g.log.slice().reverse(), all = window.__tgLogAll === g.id, shown = all ? logs : logs.slice(0, 6);
+      h += `<div class="tg-sec-lbl">Progres yang dicatat <small>ketuk ✎ untuk memperbaiki</small></div><div class="tg-log">` +
+        shown.map(l => `<div class="tg-log-row"><span>${esc(l.date.slice(8))} ${MON3[+l.date.slice(5, 7) - 1]} · ${esc(l.note || 'progres')}</span><b>+${fmtVal(g, l.amount)}</b>` +
+          (g.status === 'active' ? `<button class="tg-x" onclick="TG.logEdit('${g.id}','${l.id}')" aria-label="Edit progres">✎</button><button class="tg-x" onclick="TG.delLog('${g.id}','${l.id}')" aria-label="Hapus">✕</button>` : '') + `</div>`).join('') +
+        (logs.length > 6 ? `<button class="tg-link" onclick="TG.toggleLogs('${g.id}')">${all ? 'Tampilkan lebih sedikit' : `Lihat semua (${logs.length})`}</button>` : '') + `</div>`;
     }
 
     if (g.history.length) {
@@ -588,19 +592,50 @@
     g.log = g.log.filter(l => l.id !== lid); afterProgress(d, g); renderSection(); renderDetail(id);
   }
 
-  // ── ubah target = VERSI BARU ──
+  // ── edit progres yang sudah dicatat ──
+  function logEdit(id, lid) {
+    const d = read(), g = findGoal(d, id); if (!g) return;
+    const l = g.log.find(x => x.id === lid); if (!l) return;
+    $('tg-detail-extra').innerHTML = `<div class="tg-edit tone-${areaOf(g.area).tone}"><div class="tg-edit-t">Perbaiki progres</div>
+      <div class="tg-f"><label>Jumlah (${esc(g.unit)})</label><input id="tg-le-amt" class="tg-inp" inputmode="decimal" value="${l.amount}"/></div>
+      <div class="tg-f"><label>Tanggal</label><input id="tg-le-date" class="tg-inp" type="date" value="${esc(l.date)}"/></div>
+      <div class="tg-f"><label>Catatan</label><input id="tg-le-note" class="tg-inp" maxlength="80" value="${esc(l.note || '')}"/></div>
+      <div class="tg-actions"><button class="tg-btn" onclick="TG.openDetail('${id}')">Batal</button><button class="tg-btn primary" onclick="TG.logSave('${id}','${lid}')">Simpan perbaikan</button></div></div>`;
+    $('tg-detail-extra').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function logSave(id, lid) {
+    const amt = parseFloat(String($('tg-le-amt').value).replace(/\./g, '').replace(',', '.'));
+    const date = $('tg-le-date').value;
+    if (!(amt > 0)) { toast('Isi jumlahnya dulu ya'); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('Pilih tanggalnya dulu ya'); return; }
+    const d = read(), g = findGoal(d, id); if (!g) return;
+    const l = g.log.find(x => x.id === lid); if (!l) return;
+    l.amount = amt; l.date = date; l.note = ($('tg-le-note').value || '').trim().slice(0, 80);
+    afterProgress(d, g); renderSection(); renderDetail(id); toast('Progres diperbaiki');
+  }
+
+  // ── ubah target = VERSI BARU (atau koreksi salah ketik tanpa versi baru) ──
   function editOpen(id) {
     const d = read(), g = findGoal(d, id); if (!g) return;
     const start = Math.max(g.startMonth, g.year === T().y ? T().m : g.startMonth);
-    $('tg-detail-extra').innerHTML = `<div class="tg-edit tone-${areaOf(g.area).tone}"><div class="tg-edit-t">Ubah target (jadi versi ${g.version + 1})</div>
-      <div class="tg-note">Bulan yang sudah lewat tidak berubah. Versi lama tersimpan di Perjalanan.</div>
+    const defFix = g.history.length === 0 && (g.log.length === 0 || Date.now() - (g.createdAt || 0) < 3 * 86400000);
+    $('tg-detail-extra').innerHTML = `<div class="tg-edit tone-${areaOf(g.area).tone}"><div class="tg-edit-t">Ubah target</div>
+      <div class="tg-f"><label>Jenis perubahan</label><div class="tg-chips" id="tg-e-mode">
+        <button class="tg-chip ${defFix ? 'on' : ''}" data-m="fix" onclick="TG.pickEditMode(this)">Koreksi salah ketik</button>
+        <button class="tg-chip ${defFix ? '' : 'on'}" data-m="change" onclick="TG.pickEditMode(this)">Perubahan rencana</button></div></div>
+      <div class="tg-note" id="tg-e-modenote">${defFix ? 'Koreksi: langsung diperbaiki, tidak dicatat sebagai versi baru di Perjalanan.' : 'Perubahan rencana: jadi versi baru. Bulan yang sudah lewat tidak berubah dan versi lama tersimpan di Perjalanan.'}</div>
       <div class="tg-f"><label>Targetnya apa?</label><input id="tg-e-title" class="tg-inp" maxlength="100" value="${esc(g.title)}"/></div>
       ${g.kind === 'count' ? `<div class="tg-f"><label>Angka target (${esc(g.unit)})</label><input id="tg-e-target" class="tg-inp" inputmode="decimal" value="${g.target}"/></div>
         <div class="tg-f"><label>Ritme sisa bulan</label><div class="tg-chips" id="tg-e-rh">${RHYTHMS.map(r => `<button class="tg-chip ${g.rhythm === r.id ? 'on' : ''}" data-r="${r.id}" onclick="TG.pickEditRhythm(this)">${r.label}</button>`).join('')}</div></div>` : ''}
       <div class="tg-f"><label>Selesai paling lambat</label><select id="tg-e-end" class="tg-inp">${MONTHS.map((mm, m) => m < start ? '' : `<option value="${m}" ${g.endMonth === m ? 'selected' : ''}>${mm} ${g.year}</option>`).join('')}</select></div>
       <div class="tg-f"><label>Kenapa berubah? <i>(opsional)</i></label><input id="tg-e-reason" class="tg-inp" maxlength="120" placeholder="mis. jadwal kerja berubah"/></div>
-      <div class="tg-actions"><button class="tg-btn" onclick="TG.openDetail('${g.id}')">Batal</button><button class="tg-btn primary" onclick="TG.editSave('${g.id}')">Simpan versi baru</button></div></div>`;
+      <div class="tg-actions"><button class="tg-btn" onclick="TG.openDetail('${g.id}')">Batal</button><button class="tg-btn primary" onclick="TG.editSave('${g.id}')">Simpan</button></div></div>`;
     $('tg-detail-extra').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function pickEditMode(btn) {
+    document.querySelectorAll('#tg-e-mode .tg-chip').forEach(b => b.classList.remove('on')); btn.classList.add('on');
+    const n = $('tg-e-modenote');
+    if (n) n.textContent = btn.dataset.m === 'fix' ? 'Koreksi: langsung diperbaiki, tidak dicatat sebagai versi baru di Perjalanan.' : 'Perubahan rencana: jadi versi baru. Bulan yang sudah lewat tidak berubah dan versi lama tersimpan di Perjalanan.';
   }
   function pickEditRhythm(btn) { document.querySelectorAll('#tg-e-rh .tg-chip').forEach(b => b.classList.remove('on')); btn.classList.add('on'); }
 
@@ -616,6 +651,24 @@
     if (g.kind === 'count') {
       newTarget = Number(String($('tg-e-target').value).replace(',', '.')) || 0;
       if (!(newTarget > 0)) { toast('Isi angka targetnya dulu ya'); return; }
+    }
+    const modeEl = document.querySelector('#tg-e-mode .tg-chip.on');
+    const isFix = !!modeEl && modeEl.dataset.m === 'fix';
+    if (isFix) {
+      // KOREKSI salah ketik: perbaiki langsung, tanpa versi baru. Rencana dihitung ulang dari awal.
+      if (endMonth < g.startMonth) { toast('Bulan selesai tidak boleh sebelum bulan mulai'); return; }
+      g.title = title; g.endMonth = endMonth; g.rhythm = rhythm;
+      if (g.kind === 'count') {
+        g.target = newTarget;
+        for (let m = 0; m < 12; m++) g.months[m].plan = 0;
+        distribute(newTarget, g.startMonth, endMonth, rhythm).forEach((v, i) => { g.months[g.startMonth + i].plan = v; });
+      } else {
+        for (let m = endMonth + 1; m < 12; m++) { g.months[m].milestone = ''; g.months[m].plan = 0; g.months[m].done = false; }
+      }
+      g.smart = Object.assign({}, g.smart, { s: title, m: g.kind === 'count' ? `${nf(g.target)} ${g.unit}` : g.smart.m, t: `Sampai ${MONTHS[endMonth]} ${g.year}` });
+      afterProgress(d, g); write(d);
+      renderSection(); renderDetail(id); toast('Koreksi tersimpan');
+      return;
     }
     const from = g.year === t.y ? Math.max(g.startMonth, t.m) : g.year > t.y ? g.startMonth : g.endMonth + 1;
     if (g.year < t.y) { toast('Target tahun lalu tidak bisa diubah'); return; }
@@ -687,7 +740,8 @@
     answer: function (i, qi, oi) { const g = NEW.goals[i]; const q = g.questions[qi]; applyAnswer(g, q.key, q.options[oi]); g.questions.splice(qi, 1); renderNew(); },
     rhythm: function (i, r) { NEW.goals[i].rhythm = r; renderNew(); },
     stepText: function (i, m, v) { const g = NEW.goals[i]; const s = g.steps.find(x => x.month === m); if (s) s.text = v.slice(0, 90); },
-    approve, toPreview,
+    approve, toPreview, logEdit, logSave, pickEditMode,
+    toggleLogs: function (id) { window.__tgLogAll = window.__tgLogAll === id ? null : id; renderDetail(id); },
     _read: read, _distribute: distribute, _series: series, _pct: pct, _pace: pace,
   };
 
